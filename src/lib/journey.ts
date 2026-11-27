@@ -20,6 +20,8 @@
  * Server side and field list: worker/lead-source.mjs, docs/16-lead-tracking.md.
  */
 
+import { ANALYTICS } from '../config';
+
 const KEY = 'aero-journey';
 const MAX_PAGES = 12;
 const CONTACT_PATHS = ['/contact', '/es/contacto'];
@@ -185,6 +187,23 @@ function addPageToWhatsApp(a: HTMLAnchorElement) {
 
 const GA_EVENT: Record<string, string> = { whatsapp: 'whatsapp_click', call: 'phone_click', email: 'email_click', quote_click: 'quote_click' };
 
+/** The gtag queue from Analytics.astro; absent when no analytics id is set. */
+const gtag = (...args: unknown[]) => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.(...args);
+
+/**
+ * Google Ads conversion "WhatsApp Click": one per press on a WhatsApp link.
+ * The link opens by itself in a new tab, so nothing waits for Google here (the
+ * redirect callback in Google's own snippet is not used). Consent Mode decides
+ * what the hit may carry. Presses within two seconds count as one.
+ */
+const ADS_WHATSAPP = ANALYTICS.adsId && ANALYTICS.adsWhatsappLabel ? `${ANALYTICS.adsId}/${ANALYTICS.adsWhatsappLabel}` : '';
+let lastAdsWhatsapp = 0;
+function adsWhatsappConversion() {
+  if (!ADS_WHATSAPP || Date.now() - lastAdsWhatsapp < 2000) return;
+  lastAdsWhatsapp = Date.now();
+  gtag('event', 'conversion', { send_to: ADS_WHATSAPP });
+}
+
 function count(type: Exclude<Kind, ''>, area: string) {
   const s = source();
   const body = JSON.stringify({
@@ -204,7 +223,8 @@ function count(type: Exclude<Kind, ''>, area: string) {
     /* counting must never get in the way of the click */
   }
   // Google Analytics, once it is switched on (Consent Mode decides what it may keep).
-  (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', GA_EVENT[type], { cta: area, page_path: here() });
+  gtag('event', GA_EVENT[type], { cta: area, page_path: here() });
+  if (type === 'whatsapp') adsWhatsappConversion();
 }
 
 function onClick(e: MouseEvent) {
