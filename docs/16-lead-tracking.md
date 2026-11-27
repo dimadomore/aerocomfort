@@ -28,6 +28,7 @@ Without consent the last five are filled only when the form page itself is the f
 - `src/lib/journey.ts` runs on every page (loaded by `src/components/analytics/Journey.astro` from the base layout).
 - The form sends its result in the hidden field `src`; `worker/lead-source.mjs` cleans it and turns it into plain Russian for the email and `/leads`.
 - Clicks go to `POST /api/event`. Google Analytics gets the same clicks as `whatsapp_click`, `phone_click`, `email_click`, `quote_click`, and a sent form as `generate_lead`, once a GA id is set in `src/config.ts`.
+- Google Ads gets a press on any WhatsApp link as the conversion "WhatsApp Click" (`adsWhatsappLabel` in `src/config.ts`): once per press, on every page, phone and desktop. It is sent from the same single click handler, so a new WhatsApp button needs no setup. Calls use the separate Google forwarding number (`adsCallLabel`).
 - The button's name travels to the contact page inside the link (`/contact#cta=offer-card`) and is removed from the address bar on arrival.
 
 ## Privacy

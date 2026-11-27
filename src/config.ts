@@ -44,6 +44,9 @@ export const ANALYTICS = {
    *  website" (the part after the slash in 'AW-11218759092/AbC123'). Set it to switch
    *  on the Google forwarding number for visitors from ads; empty = no swap. */
   adsCallLabel: "pjgRCI3vjrsdELTbwuUp",
+  /** Label of the Google Ads conversion action "WhatsApp Click". Sent once per press
+   *  on any WhatsApp link, on every page (src/lib/journey.ts); empty = not sent. */
+  adsWhatsappLabel: "k4RCCNOUl8AdELTbwuUp",
   /** Cloudflare Web Analytics beacon token (cookieless — runs without consent) */
   cfBeacon: "",
 };

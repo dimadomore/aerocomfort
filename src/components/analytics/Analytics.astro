@@ -6,7 +6,8 @@ import { business } from '../../data';
  * Consent Mode v2 + analytics bootstrap (docs/06 §5, docs/09 §8). Emits nothing
  * until an id is set in src/config.ts, so staging stays clean. Consent defaults to
  * DENIED; CookieConsent flips it on accept. Cloudflare Web Analytics is cookieless
- * → runs without consent. Conversion events (form/WhatsApp/call) fire via lib later.
+ * → runs without consent. Click events and the Google Ads "WhatsApp Click"
+ * conversion are sent from src/lib/journey.ts; the form's from LeadForm.astro.
  *
  * One gtag.js serves both GA4 and Google Ads (no GTM, no second loader).
  * Call tracking: with adsCallLabel set, Google swaps the phone number for a Google
