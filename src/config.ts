@@ -47,6 +47,12 @@ export const ANALYTICS = {
   /** Label of the Google Ads conversion action "WhatsApp Click". Sent once per press
    *  on any WhatsApp link, on every page (src/lib/journey.ts); empty = not sent. */
   adsWhatsappLabel: "k4RCCNOUl8AdELTbwuUp",
+  /** Label of the Google Ads conversion action for a sent form. Google counts it by
+   *  itself on a page view of exactly https://aerocomfort.es/thank-you (a rule kept
+   *  in Google Ads, not in this code). The Spanish page /es/gracias is outside that
+   *  rule, so Analytics.astro sends this label for it. If the rule in Google Ads ever
+   *  gets /es/gracias added, empty this value, or Spanish leads count twice. */
+  adsLeadLabel: "Qd9OCKWK7bIYELTbwuUp",
   /** Cloudflare Web Analytics beacon token (cookieless — runs without consent) */
   cfBeacon: "",
 };
