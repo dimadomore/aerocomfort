@@ -6,17 +6,11 @@
  *  Set from day one so cutover (docs/07) only flips SITE_INDEXABLE below. */
 export const SITE_URL = "https://aerocomfort.es";
 
-/** Master indexing switch. FALSE on staging (aero.dimadomore.com) → every page
- *  emits `noindex`. Flip to TRUE at cutover, after the redirect map is live. */
+/** Master indexing switch. FALSE → every page emits `noindex`. */
 export const SITE_INDEXABLE = true;
 
-/** Where the site is served until cutover. Link previews (Facebook, Instagram,
- *  WhatsApp, Telegram, Viber) fetch og:url and og:image, so those must point at an
- *  address that answers with this site; before launch aerocomfort.es is still the
- *  old one. Canonical, sitemap and schema.org keep SITE_URL. */
-export const STAGING_URL = "https://aero.dimadomore.com";
-/** Origin used in og:url, og:image and twitter:image. Follows SITE_INDEXABLE. */
-export const SHARE_URL = SITE_INDEXABLE ? SITE_URL : STAGING_URL;
+/** Origin used in og:url, og:image and twitter:image. */
+export const SHARE_URL = SITE_URL;
 
 export const DEFAULT_LOCALE = "en" as const;
 export const LOCALES = ["en", "es"] as const;
@@ -47,6 +41,12 @@ export const ANALYTICS = {
   /** Label of the Google Ads conversion action "WhatsApp Click". Sent once per press
    *  on any WhatsApp link, on every page (src/lib/journey.ts); empty = not sent. */
   adsWhatsappLabel: "k4RCCNOUl8AdELTbwuUp",
+  /** Label of the Google Ads conversion action for a sent form. Google counts it by
+   *  itself on a page view of exactly https://aerocomfort.es/thank-you (a rule kept
+   *  in Google Ads, not in this code). The Spanish page /es/gracias is outside that
+   *  rule, so Analytics.astro sends this label for it. If the rule in Google Ads ever
+   *  gets /es/gracias added, empty this value, or Spanish leads count twice. */
+  adsLeadLabel: "Qd9OCKWK7bIYELTbwuUp",
   /** Cloudflare Web Analytics beacon token (cookieless — runs without consent) */
   cfBeacon: "",
 };

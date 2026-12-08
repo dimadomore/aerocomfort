@@ -14,11 +14,27 @@ import { business } from '../../data';
  * forwarding number for visitors from ads. The callback changes only call links
  * (a[href^="tel:"]): their href, visible number and aria-label. WhatsApp links use
  * the same real number and are never touched.
+ *
+ * Thank-you pages (leadLocale set). One sent form must count as one conversion:
+ * - Google Ads counts the form by a rule on its side: a page view of exactly
+ *   https://aerocomfort.es/thank-you. Every gtag('config') aimed at the Ads account
+ *   makes one such page view, and the call-tracking config is a second one, so it is
+ *   left out here (two page views were two conversions).
+ * - LeadForm leaves a one-time mark in sessionStorage before it sends the visitor
+ *   here. Without the mark (reload, direct visit, bot caught by the honeypot) the
+ *   page reports its address with ?repeat=1, which the rule does not match.
+ * - With the mark, GA4 gets the Thank_you_page event, and the Spanish page, which
+ *   the rule does not cover, sends the Ads conversion itself.
  */
-const { gaId, adsId, adsCallLabel, cfBeacon } = ANALYTICS;
+interface Props {
+  /** Set on the form's thank-you pages only. */
+  leadLocale?: 'en' | 'es';
+}
+const { leadLocale } = Astro.props;
+const { gaId, adsId, adsCallLabel, adsLeadLabel, cfBeacon } = ANALYTICS;
 const tagId = gaId || adsId;
 const callConfig =
-  adsId && adsCallLabel
+  adsId && adsCallLabel && !leadLocale
     ? `gtag('config','${adsId}/${adsCallLabel}',{phone_conversion_number:${JSON.stringify(business.phone)},phone_conversion_callback:function(formatted,mobile){
 var shown=${JSON.stringify(business.phone)},tel='tel:'+String(mobile||formatted).replace(/[^\\d+]/g,'');
 var swap=function(){document.querySelectorAll('a[href^="tel:"]').forEach(function(a){
@@ -30,14 +46,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }});`
     : '';
 
+const leadBefore = leadLocale
+  ? `var _lead=null;try{_lead=sessionStorage.getItem('aero-lead');sessionStorage.removeItem('aero-lead')}catch(e){}
+if(!_lead)gtag('set',{page_location:location.origin+location.pathname+'?repeat=1'});`
+  : '';
+const leadAfter = leadLocale
+  ? `if(_lead){${gaId ? `gtag('event','Thank_you_page',{send_to:'${gaId}'});` : ''}${
+      leadLocale === 'es' && adsId && adsLeadLabel
+        ? `gtag('event','conversion',{send_to:'${adsId}/${adsLeadLabel}',transaction_id:_lead});`
+        : ''
+    }}`
+  : '';
+
 const consentScript = `
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
 try{var _c=JSON.parse(localStorage.getItem('aero-consent')||'null');if(_c&&_c.analytics){gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}}catch(e){}
 gtag('js',new Date());
+${leadBefore}
 ${gaId ? `gtag('config','${gaId}',{anonymize_ip:true});` : ''}
 ${adsId ? `gtag('config','${adsId}');` : ''}
 ${callConfig}
+${leadAfter}
 `.trim();
 ---
 {tagId && <script is:inline set:html={consentScript} />}

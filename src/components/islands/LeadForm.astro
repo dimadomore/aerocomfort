@@ -256,6 +256,13 @@ const param = (toolparamdescription: string) => ({ toolparamdescription });
         (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', {
           service: serviceEl?.value || 'not_set',
         });
+        // One-time mark for the thank-you page: it counts the conversion only when
+        // it finds this, so a reload or a direct visit there counts nothing.
+        try {
+          sessionStorage.setItem('aero-lead', crypto.randomUUID?.() ?? String(Date.now()));
+        } catch {
+          /* private mode: the lead is sent, only the conversion is not counted */
+        }
         window.location.href = redirect;
       } catch {
         resetTurnstile();
