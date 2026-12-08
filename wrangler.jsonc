@@ -17,11 +17,10 @@
 		"html_handling": "drop-trailing-slash",
 		// The Worker sees every request except the hashed build files and big media,
 		// so it can answer /api/lead, /mcp and /leads, redirect www, http, old Tilda
-		// addresses and (after launch) staging, and make redirects permanent.
+		// addresses, and make redirects permanent.
 		"run_worker_first": ["/*", "!/_astro/*", "!/hero/*", "!/og/*"]
 	},
-	// Production domain: aerocomfort.es (+ www, redirected by the Worker); aero.dimadomore.com
-	// stays attached and redirects to aerocomfort.es.
+	// Production domain: aerocomfort.es (+ www, redirected by the Worker).
 	// The custom domain is attached at the account level via the Workers Domains API,
 	// not declared here — the CI token has no zone-level Workers Routes permission.
 	"workers_dev": false,

@@ -7,7 +7,7 @@ Website for Aerocomfort — HVAC / air conditioning services in Costa Blanca, Al
 
 ## Status
 
-🛠️ Staging is live at aero.dimadomore.com (bilingual site, 137 pages, not indexed yet). Latest work: redesign, owner feedback and agent readiness. **Current status, what's left, and how to resume: [docs/14-build-status.md](docs/14-build-status.md).**
+🚀 Live at https://aerocomfort.es since 16 Nov 2026 (bilingual site). Latest work: redesign, owner feedback and agent readiness. **Current status, what's left, and how to resume: [docs/14-build-status.md](docs/14-build-status.md).**
 
 All project documentation lives in [`docs/`](docs/):
 
@@ -33,7 +33,7 @@ All project documentation lives in [`docs/`](docs/):
 
 - [Astro](https://astro.build) static site, deployed as a Cloudflare Worker with static assets ([wrangler.jsonc](wrangler.jsonc)).
 - CI: [GitHub Actions](.github/workflows/deploy.yml), needs repo secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`.
-- Push to `main` → production: https://aero.dimadomore.com (temporary domain until switching to aerocomfort.es).
+- Push to `main` → production: https://aerocomfort.es
 - Push to `dev` → preview version, unique URL printed in the Action log (`*-aerocomfort.dimadomore.workers.dev`).
 - The custom domain is attached account-level via the Workers Domains API (not via wrangler routes — the CI token has no zone permissions).
 

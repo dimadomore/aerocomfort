@@ -6,17 +6,11 @@
  *  Set from day one so cutover (docs/07) only flips SITE_INDEXABLE below. */
 export const SITE_URL = "https://aerocomfort.es";
 
-/** Master indexing switch. FALSE on staging (aero.dimadomore.com) → every page
- *  emits `noindex`. Flip to TRUE at cutover, after the redirect map is live. */
+/** Master indexing switch. FALSE → every page emits `noindex`. */
 export const SITE_INDEXABLE = true;
 
-/** Where the site is served until cutover. Link previews (Facebook, Instagram,
- *  WhatsApp, Telegram, Viber) fetch og:url and og:image, so those must point at an
- *  address that answers with this site; before launch aerocomfort.es is still the
- *  old one. Canonical, sitemap and schema.org keep SITE_URL. */
-export const STAGING_URL = "https://aero.dimadomore.com";
-/** Origin used in og:url, og:image and twitter:image. Follows SITE_INDEXABLE. */
-export const SHARE_URL = SITE_INDEXABLE ? SITE_URL : STAGING_URL;
+/** Origin used in og:url, og:image and twitter:image. */
+export const SHARE_URL = SITE_URL;
 
 export const DEFAULT_LOCALE = "en" as const;
 export const LOCALES = ["en", "es"] as const;

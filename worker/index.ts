@@ -29,10 +29,9 @@ import {
 import { handleMcp } from './mcp.mjs';
 // @ts-expect-error: plain ESM module, not type-checked (worker/ is excluded in tsconfig)
 import { handleEvent, SOURCE_FIELDS, EVENT_FIELDS } from './lead-source.mjs';
-import { SITE_URL, SITE_INDEXABLE, STAGING_URL } from '../src/config';
+import { SITE_URL } from '../src/config';
 
 const CANONICAL_HOST = new URL(SITE_URL).hostname; // aerocomfort.es
-const STAGING_HOST = new URL(STAGING_URL).hostname; // aero.dimadomore.com
 
 /**
  * Old Tilda addresses that Google may still know. Tilda answers every page at
@@ -136,15 +135,14 @@ function permanentRedirect(location: string, request: Request): Response {
 }
 
 /**
- * One address per page: www, plain http and (once the site is indexable) the
- * staging host go to https://aerocomfort.es, and old Tilda addresses go to
+ * One address per page: www and plain http go to https://aerocomfort.es, and old Tilda addresses go to
  * their new page. Path and query are kept, so ad click ids survive.
  */
 function siteRedirect(request: Request, url: URL): Response | null {
   const { hostname, pathname, search } = url;
   const local = hostname === 'localhost' || hostname === '127.0.0.1';
   let origin = url.origin;
-  if (hostname === `www.${CANONICAL_HOST}` || (SITE_INDEXABLE && hostname === STAGING_HOST)) origin = SITE_URL;
+  if (hostname === `www.${CANONICAL_HOST}`) origin = SITE_URL;
   else if (url.protocol === 'http:' && !local) origin = `https://${url.host}`;
   const path = LEGACY_REDIRECTS[pathname] ?? pathname;
   if (origin === url.origin && path === pathname) return null;

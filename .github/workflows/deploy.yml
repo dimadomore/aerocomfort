@@ -24,7 +24,7 @@ jobs:
 
       - run: npm run build
 
-      # main -> production (aero.dimadomore.com)
+      # main -> production (aerocomfort.es)
       - name: Deploy production
         if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
